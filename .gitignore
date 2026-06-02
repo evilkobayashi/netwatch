@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+netwatch.db
+venv/
+.venv/

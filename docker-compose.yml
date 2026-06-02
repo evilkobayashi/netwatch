@@ -1,0 +1,18 @@
+services:
+  netwatch:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SUBNET=${SUBNET:-192.168.1.0/24}
+      - SCAN_INTERVAL=${SCAN_INTERVAL:-30}
+      - ALERT_EMAIL=${ALERT_EMAIL:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - DESKTOP_ALERTS=false
+    volumes:
+      - ./netwatch.db:/app/netwatch.db
+    restart: unless-stopped
+    network_mode: host

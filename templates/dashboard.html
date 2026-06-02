@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>netwatch</title>
+<style>
+  body { background: #0d1117; color: #c9d1d9; font-family: monospace; padding: 2rem; }
+  h1 { color: #39d353; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th { color: #8b949e; text-align: left; padding: 6px 12px; border-bottom: 1px solid #21262d; }
+  td { padding: 6px 12px; border-bottom: 1px solid #161b22; }
+  .up { color: #39d353; } .down { color: #f85149; }
+  #summary { color: #8b949e; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<h1>netwatch</h1>
+<div id="summary">loading...</div>
+<table>
+  <thead><tr><th>Host</th><th>Hostname</th><th>Status</th><th>Uptime</th><th>Latency</th></tr></thead>
+  <tbody id="hosts"></tbody>
+</table>
+<script>
+const es = new EventSource("/events");
+es.onmessage = e => {
+  const hosts = JSON.parse(e.data);
+  const up = hosts.filter(h => h.status).length;
+  document.getElementById("summary").textContent =
+    `${hosts.length} hosts — ${up} up, ${hosts.length - up} down`;
+  document.getElementById("hosts").innerHTML = hosts.map(h => `
+    <tr>
+      <td>${h.ip}</td>
+      <td>${h.hostname || "—"}</td>
+      <td class="${h.status ? "up" : "down"}">${h.status ? "✓ UP" : "✗ DOWN"}</td>
+      <td>${h.uptime_pct}%</td>
+      <td>${h.latency_ms ? h.latency_ms.toFixed(1) + "ms" : "—"}</td>
+    </tr>`).join("");
+};
+</script>
+</body>
+</html>
